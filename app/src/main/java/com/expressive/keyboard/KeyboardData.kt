@@ -275,12 +275,31 @@ object KeyboardLayouts {
     private val ETH_PERIOD = listOf("?", "፧", "።", ".", "!", "፦")
     private val ETH_COMMA = listOf("፤", "፥", "፣", ",", ";", ":")
 
+    /** Arabic punctuation: comma (،), semicolon (؛), question mark (؟), percent (٪) */
+    private val ARAB_COMMA = listOf("؛", "،", ",", ";", ":")
+    private val ARAB_PERIOD = listOf("؟", "!", ".", "…", ":")
+    private val ARAB_PERCENT = listOf("٪", "%", "‰", "‱")
+
     private fun withEthiopicPunct(rows: List<KeyRow>): List<KeyRow> = rows.map { r ->
         KeyRow(r.keys.map { k ->
             when {
                 k.type != KeyType.CHARACTER -> k
                 k.label == "." -> k.copy(customVariants = ETH_PERIOD)
                 k.label == "," -> k.copy(customVariants = ETH_COMMA)
+                else -> k
+            }
+        }, r.heightWeight)
+    }
+
+    private fun withArabicPunct(rows: List<KeyRow>): List<KeyRow> = rows.map { r ->
+        KeyRow(r.keys.map { k ->
+            when {
+                k.type != KeyType.CHARACTER -> k
+                k.label == "," -> k.copy(label = "،", customVariants = ARAB_COMMA)
+                k.label == ";" -> k.copy(label = "؛", customVariants = ARAB_COMMA)
+                k.label == "?" -> k.copy(label = "؟", customVariants = ARAB_PERIOD)
+                k.label == "." -> k.copy(customVariants = ARAB_PERIOD)
+                k.label == "%" -> k.copy(label = "٪", customVariants = ARAB_PERCENT)
                 else -> k
             }
         }, r.heightWeight)
@@ -408,6 +427,18 @@ object KeyboardLayouts {
         }
     }
 
+    private fun numberRowFor(lang: KeyboardLanguage): KeyRow {
+        val isArabic = lang.id.startsWith("ar")
+        val arabicDigits = listOf("٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩")
+        val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0").mapIndexed { i, d ->
+            KeyModel(
+                label = d,
+                langVariants = if (isArabic) listOf(arabicDigits[i]) else null
+            )
+        }
+        return KeyRow(keys, NUMBER_ROW_WEIGHT)
+    }
+
     private val symbols2 = listOf(
         KeyRow(c("~", "`", "|", "•", "√", "π", "÷", "×", "¶", "∆")),
         KeyRow(c("£", "€", "$", "¥", "^", "°", "=", "{", "}", "\\")),
@@ -463,15 +494,25 @@ object KeyboardLayouts {
             } else saved
         }
         return when (page) {
-            1 -> UserLayouts.apply(custom ?: symbols1For(lang), order, bottom("ABC", lang.spaceLabel, false, globe, emoji, punct, languages))
-            2 -> UserLayouts.apply(custom ?: symbols2, order, bottom("ABC", lang.spaceLabel, false, globe, emoji, punct, languages))
+            1 -> {
+                val rows = UserLayouts.apply(custom ?: symbols1For(lang), order, bottom("ABC", lang.spaceLabel, false, globe, emoji, punct, languages))
+                if (lang.id.startsWith("ar")) withArabicPunct(rows) else rows
+            }
+            2 -> {
+                val rows = UserLayouts.apply(custom ?: symbols2, order, bottom("ABC", lang.spaceLabel, false, globe, emoji, punct, languages))
+                if (lang.id.startsWith("ar")) withArabicPunct(rows) else rows
+            }
             else -> {
                 val base = UserLayouts.apply(
                     custom ?: lettersFor(lang), order,
                     bottom("?123", lang.spaceLabel, true, globe, emoji, punct, languages, leftSlot, rightSlot)
                 )
-                val rows = if (withNumbers) UserLayouts.apply(listOf(numberRow), user[UserLayouts.NUMBERS]) + base else base
-                if (lang.composer == Composer.ETHIOPIC) withEthiopicPunct(rows) else rows
+                val rows = if (withNumbers) UserLayouts.apply(listOf(numberRowFor(lang)), user[UserLayouts.NUMBERS]) + base else base
+                return when {
+                    lang.composer == Composer.ETHIOPIC -> withEthiopicPunct(rows)
+                    lang.id.startsWith("ar") -> withArabicPunct(rows)
+                    else -> rows
+                }
             }
         }
     }

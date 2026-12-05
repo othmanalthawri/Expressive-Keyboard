@@ -226,11 +226,11 @@ object Languages {
         L(
             "ar", "AR", "العربية", "Арабский", "ar-SA",
             ARABIC_ROWS,
-            "اأإآ يى هة وؤ", dict = "ar", hasCase = false, rtl = true
+            "اأإآ يى هة وؤ ءًٌٍَُِّْ", dict = "ar", hasCase = false, rtl = true
         ),
         L(
             "ar-eg", "EG", "العربية (مصر)", "Арабский (Египет)", "ar-EG", ARABIC_ROWS,
-            "اأإآ يى هة وؤ ًَ ٌُ ٍِ", shift = "ضَ صً ثُ قٌ فِ غٍ عْ هّ خـ اٱ يئ",
+            "اأإآ يى هة وؤ ءًٌٍَُِّْ", shift = "ضَ صً ثُ قٌ فِ غٍ عْ هّ خـ اٱ يئ",
             dict = "ar", hasCase = false, rtl = true
         ),
         L(
