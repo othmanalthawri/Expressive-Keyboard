@@ -18,7 +18,9 @@ runs:
 
     - name: Set up Android NDK
       shell: bash
-      run: sdkmanager "ndk;28.2.13676358"
+      run: |
+        yes | sdkmanager --licenses > /dev/null 2>&1 || true
+        sdkmanager "ndk;28.2.13676358"
 
     - name: Make gradlew executable
       shell: bash
