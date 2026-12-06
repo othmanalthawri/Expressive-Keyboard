@@ -155,6 +155,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by KeyboardPrefs.observe()
             ExpressiveTheme(settings, appUi = true) {
+                // арабский интерфейс: настройки идут справа налево (клавиатура остаётся LTR, см. KeyboardService)
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalLayoutDirection provides
+                        (if (I18n.isRtl) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr)
+                ) {
                 // «Разрешить микрофон» из панели голосового ввода: системный запрос сразу при открытии
                 val micPromptLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
                 LaunchedEffect(MicPermissionPrompt.pending) {
@@ -169,6 +174,7 @@ class MainActivity : ComponentActivity() {
                     Onboarding.finish(this@MainActivity)
                     onboarding = false
                 } else SettingsScreen(settings)
+                }
             }
         }
     }
@@ -855,7 +861,7 @@ internal fun AppLanguageItem(settings: KeyboardSettings) {
     val context = LocalContext.current
     ChoiceItem(
         Icons.Rounded.Translate, "Язык приложения", null,
-        listOf("SYSTEM" to "Как в системе", "ru" to "Русский", "en" to "English"), settings.appLanguage
+        listOf("SYSTEM" to "Как в системе", "ru" to "Русский", "en" to "English", "es" to "Español", "ar" to "العربية"), settings.appLanguage
     ) { v -> KeyboardPrefs.edit(context) { putString("app_language", v) } }
 }
 
