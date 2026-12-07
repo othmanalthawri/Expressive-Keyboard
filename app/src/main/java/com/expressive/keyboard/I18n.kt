@@ -900,6 +900,8 @@ internal val EN_STRINGS: Map<String, String> = hashMapOf(
     "Флаги" to "Flags",
     "Классика" to "Classic",
     "Неон" to "Neon",
+    "Бархатный ночной фон с мягким неоновым свечением, кристально-бирюзовые и фиолетовые контуры, объёмный градиентный Enter." to
+        "A velvety night background with soft neon glow, crystal-cyan and violet outlines, a volumetric gradient Enter.",
     "Неоморфизм" to "Neumorphism",
     "Лицензии" to "Licenses",
     "Языков: {0} — с частотными словарями, пиньинем, каной, хангылем и Telex" to "{0} languages — with frequency dictionaries, Pinyin, Kana, Hangul and Telex",
